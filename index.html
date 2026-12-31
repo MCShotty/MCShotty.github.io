@@ -15,6 +15,7 @@
     --muted: #aaaace;
     --nous-blue: #1818f2;
     --nous-blue-hover: #4141ff;
+    --print: url("ink.png");
     --hatching: repeating-linear-gradient(115deg, #5353ff 0 1px, transparent 1px 4px);
     --font-display: "Bahnschrift Condensed", "DIN Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
     --font-sans: "Segoe UI Variable Text", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -44,19 +45,59 @@
     min-height: 100vh;
   }
 
-  #grain-bg {
+  /* Hold the ink still while the three colors move underneath it. */
+  .backdrop {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     z-index: -1;
-    display: block;
+    overflow: hidden;
+    isolation: isolate;
     pointer-events: none;
   }
 
+  .backdrop::before,
+  .backdrop::after {
+    content: "";
+    position: absolute;
+  }
+
+  .backdrop::before {
+    inset: -18%;
+    background:
+      radial-gradient(ellipse 38% 40% at 16% 9%, #090947, transparent),
+      radial-gradient(ellipse 34% 40% at 81% 92%, #f7eed7, transparent),
+      linear-gradient(135deg, #090947 19%, #e0172f 46% 55%, #f7eed7 81%);
+  }
+
+  .backdrop::after {
+    inset: 0;
+    background: var(--print) left center / 50% auto no-repeat,
+                var(--print) right center / 50% auto no-repeat;
+    mix-blend-mode: multiply;
+    opacity: .4;
+    mask-image: linear-gradient(to right, black 25%, transparent 46% 54%, black 75%);
+  }
+
+  /* A single crop fits portrait screens without a join. */
+  @media (max-aspect-ratio: 34/25) {
+    .backdrop::after {
+      background: var(--print) center / cover no-repeat;
+      mask-image: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop::before {
+      animation: drift 16s ease-in-out -4s infinite;
+    }
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(-9%, -5%) rotate(-2deg); }
+    50% { transform: translate(9%, 5%) rotate(2deg); }
+  }
+
   .page {
-    --burst-width: 36%;
-    --burst-center: 78px;
     position: relative;
     max-width: 820px;
     margin: 0 auto;
@@ -67,32 +108,13 @@
   }
 
   /* Two-color print detail in the top margin */
-  .page::before,
-  .page::after {
-    content: "";
+  .flare {
     position: absolute;
-    top: var(--burst-center);
-    pointer-events: none;
-  }
-
-  .page::before {
-    right: 0;
-    width: var(--burst-width);
-    height: 96px;
+    top: 72px;
+    right: 5%;
+    width: 30%;
     transform: translateY(-50%);
-    background:
-      repeating-conic-gradient(at 70% 50%, var(--nous-blue) 0deg 1deg, transparent 1.5deg 3.5deg, var(--nous-blue) 4deg),
-      radial-gradient(ellipse at 70% 50%, var(--nous-blue), transparent 52%);
-    mask-image: radial-gradient(ellipse 70% 50% at 70% 50%, black 24%, transparent);
-  }
-
-  .page::after {
-    width: 78px;
-    height: 76px;
-    right: calc(var(--burst-width) * .3);
-    transform: translate(50%, -50%);
-    background: var(--ink);
-    clip-path: polygon(50% 0, 54% 40%, 74% 31%, 60% 46%, 100% 50%, 60% 54%, 74% 69%, 54% 60%, 50% 100%, 46% 60%, 26% 69%, 40% 54%, 0 50%, 40% 46%, 26% 31%, 46% 40%);
+    pointer-events: none;
   }
 
   h1 {
@@ -164,9 +186,20 @@
     background: var(--nous-blue-hover);
   }
 
-  .btn-primary:focus-visible {
+  a:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
+  }
+
+  .text-link {
+    color: inherit;
+    text-decoration: underline #7777ff;
+    text-underline-offset: .28em;
+  }
+
+  .text-link:is(:hover, :focus-visible) {
+    color: white;
+    text-decoration-color: currentColor;
   }
 
   .meta-plain {
@@ -307,10 +340,11 @@
     margin: 0 -12px;
     border-bottom: 1px solid var(--border);
     color: inherit;
+    text-decoration: none;
     transition: background-color 0.12s ease;
   }
 
-  .project-row:hover {
+  .project-row:is(:hover, :focus-visible) {
     background: var(--hover);
     box-shadow: inset 3px 0 var(--nous-blue-hover);
   }
@@ -318,6 +352,17 @@
   .project-name {
     font-weight: 600;
     color: var(--ink);
+  }
+
+  .project-name::after {
+    content: "↗";
+    margin-left: .45em;
+    color: #8989ff;
+  }
+
+  .project-row:is(:hover, :focus-visible) .project-name {
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
 
   .project-desc {
@@ -423,19 +468,15 @@
       padding: 16px 12px 32px;
     }
     .page {
-      --burst-width: 25%;
-      --burst-center: 54px;
       padding: 36px 20px 52px;
     }
-    .page::before {
-      height: 60px;
-    }
-    .page::after {
-      width: 36px;
-      height: 48px;
+    .flare {
+      top: 54px;
+      width: 24%;
+      right: 2%;
     }
     h1 {
-      font-size: clamp(30px, 9.5vw, 46px);
+      font-size: clamp(27px, 8.8vw, 46px);
     }
     .actions {
       display: grid;
@@ -471,18 +512,33 @@
 </style>
 </head>
 <body>
-<canvas id="grain-bg" aria-hidden="true"></canvas>
+<div class="backdrop" aria-hidden="true"></div>
 <main class="page">
 
   <header>
+    <svg class="flare" viewBox="0 0 280 116" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="flare-shape">
+          <path d="M0 90 Q120 69 166 50 L74 55 Q171 44 186 36 L165 12
+            C198 43 205 29 221 0 Q213 28 217 36 L256 16 Q207 49 280 47
+            Q227 56 222 63 L253 85 Q204 54 186 116 Q194 65 139 88
+            L171 67 Q113 89 46 92 Q119 79 147 65 Z"/>
+          <path d="M47 69 Q107 66 145 55 Q123 64 47 69 M77 101 Q131 92 157 78
+            Q134 95 77 101 M215 70 L231 84 L219 77Z M92 37 L171 39 L154 41Z
+            M50 96 L62 95 L52 98Z M266 26 L245 39 L253 32Z M110 28 L137 34 L124 33Z"/>
+        </clipPath>
+      </defs>
+      <image href="ink.png" x="-50" y="-254" width="330" height="486" clip-path="url(#flare-shape)"/>
+      <path fill="currentColor" d="M212 14 Q201 49 248 48 Q204 52 194 96 Q201 56 142 62 Q199 54 212 14Z"/>
+    </svg>
     <h1>Gaurang Verma</h1>
     <p class="intro">
       I'm an engineer in Saudi Arabia writing TypeScript, Python, Rust, C++, and C#. I build production systems end to end, from automotive ERP and agentic LLM tooling to Linux Wi-Fi 7 drivers and Win64 binary analysis.
     </p>
     <div class="actions">
       <a class="btn-primary" href="mailto:gaurangbiz1@gmail.com">Email Gaurang</a>
-      <span class="meta-plain">GitHub: MCShotty</span>
-      <span class="meta-plain">pitstoparabia.app</span>
+      <a class="meta-plain text-link" href="https://github.com/MCShotty" target="_blank" rel="noopener noreferrer">GitHub: MCShotty</a>
+      <a class="meta-plain text-link" href="https://pitstoparabia.app/" target="_blank" rel="noopener noreferrer">pitstoparabia.app</a>
       <span class="meta-plain">+91 9967262297</span>
     </div>
   </header>
@@ -519,7 +575,7 @@
     </div>
 
     <p class="lead-copy">
-      Founder and solo engineer. I built and run the stack behind pitstoparabia.app, live across 20 merchants in Bahrain.
+      Founder and solo engineer. I built and run the stack behind <a class="text-link" href="https://pitstoparabia.app/" target="_blank" rel="noopener noreferrer">pitstoparabia.app</a>, live across 20 merchants in Bahrain.
     </p>
 
     <div class="diagram-frame">
@@ -620,39 +676,39 @@
   <section aria-labelledby="projects-heading">
     <div class="sec-header">
       <h2 id="projects-heading">Open-Source Work</h2>
-      <span class="sec-meta">GitHub: MCShotty</span>
+      <a class="sec-meta text-link" href="https://github.com/MCShotty" target="_blank" rel="noopener noreferrer">GitHub: MCShotty</a>
     </div>
 
     <div class="project-list">
-      <div class="project-row">
+      <a class="project-row" href="https://github.com/MCShotty/UnrealCode" aria-label="UnrealCode on GitHub (opens in a new tab)" target="_blank" rel="noopener noreferrer">
         <div class="project-name">UnrealCode</div>
         <div class="project-desc">Windows AI coding workspace built on Unreal Labs' Unreal Agent (Docker Linux backend) with Monaco, container terminal, live agent steering, parallel tools, subagents in isolated git worktrees, MCP and skills, optional Hindsight memory, local PDF and English/Arabic OCR, in-memory encrypted credentials, and a local SQLite history cache.</div>
         <div class="project-stack">TypeScript, Electron, React, Docker, SQLite</div>
-      </div>
+      </a>
 
-      <div class="project-row">
+      <a class="project-row" href="https://github.com/MCShotty/DigUp" aria-label="DigUp on GitHub (opens in a new tab)" target="_blank" rel="noopener noreferrer">
         <div class="project-name">DigUp</div>
         <div class="project-desc">Fork of ARahim3/DigUp for on-device multimodal semantic file search on EmbeddingGemma 2. Added Intel NPU and iGPU support with automatic Vulkan compute fallback for everything else (including CPUs), and improved speed and search quality.</div>
         <div class="project-stack">Swift, Vulkan, NPU</div>
-      </div>
+      </a>
 
-      <div class="project-row">
+      <a class="project-row" href="https://github.com/MCShotty/NuSerein" aria-label="NuSerein on GitHub (opens in a new tab)" target="_blank" rel="noopener noreferrer">
         <div class="project-name">NuSerein</div>
         <div class="project-desc">Native Rust Discord client fork (ViceVerse-cz/Serein). Fixed major bugs and security holes, and added Intel, AMD, and NVIDIA FFmpeg hardware encode/decode, webcam denoising, and LavaSRv2 mic enhancement running on GPU or Intel NPU depending on availability.</div>
         <div class="project-stack">Rust, FFmpeg, NPU</div>
-      </div>
+      </a>
 
-      <div class="project-row">
+      <a class="project-row" href="https://github.com/MCShotty/ibotstuf" aria-label="ibotstuf on GitHub (opens in a new tab)" target="_blank" rel="noopener noreferrer">
         <div class="project-name">ibotstuf</div>
         <div class="project-desc">Clean-room reverse engineering and reconstruction of Intel's <code>ibtpgo64.dll</code> across 13 custom BOLT/IBT passes. Hit byte-identical code parity on Unity Mono (601 functions, 1.5 MB), zlib, and xxHash (256/256 tests passing), with 2,124 Wine 10 SEH unwind checks (zero register diffs) and Unicorn-verified FlatBuffers IPC codecs.</div>
         <div class="project-stack">Python, Win64</div>
-      </div>
+      </a>
 
-      <div class="project-row">
+      <a class="project-row" href="https://github.com/MCShotty/W1700KNPU" aria-label="W1700KNPU on GitHub (opens in a new tab)" target="_blank" rel="noopener noreferrer">
         <div class="project-name">W1700KNPU</div>
         <div class="project-desc">OpenWrt (Linux 6.18) NPU offload and <code>mt76</code>/<code>mt7996</code> Wi-Fi 7 MLO and eMLSR kernel patches (6 GHz MLO link priority, 5 GHz PPE guard, active-link TX steering, debugfs counters) for the Gemtek W1700K router, along with a LuCI MLO UI and a Python/JS test suite.</div>
         <div class="project-stack">C, Python, Linux</div>
-      </div>
+      </a>
     </div>
   </section>
 
@@ -690,189 +746,5 @@
   </footer>
 
 </main>
-<script>
-(() => {
-  const canvas = document.getElementById('grain-bg');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // [0..2] RGB stops (darkest = Nous deep blue), [3] angle 135, [4] grain 0.22, [5] softness 0.65, [6] speed
-  const PARAMS = new Float32Array([
-    0.035, 0.035, 0.28, 1.0,  // Nous deep blue (#090947)
-    0.88,  0.09,  0.185, 1.0, // crimson (#E0172F)
-    0.97,  0.93,  0.84, 1.0,  // warm cream (#F7EED7)
-    135.0, 0.0,   0.0,  0.0,
-    0.22,  0.0,   0.0,  0.0,
-    0.65,  0.0,   0.0,  0.0,
-    0.28,  0.0,   0.0,  0.0,
-  ]);
-
-  const resize = () => {
-    canvas.width = Math.max(1, Math.floor(innerWidth));
-    canvas.height = Math.max(1, Math.floor(innerHeight));
-  };
-  resize();
-  addEventListener('resize', resize);
-
-  const wgsl = `
-    @group(0) @binding(0) var<uniform> u_meta: vec4f;
-    @group(0) @binding(1) var<uniform> u_params: array<vec4f, 7>;
-
-    fn bd_rot2(v: vec2f, a: f32) -> vec2f {
-      let c = cos(a); let s = sin(a);
-      return vec2f(v.x * c - v.y * s, v.x * s + v.y * c);
-    }
-    fn bd_hash21(p: vec2f) -> f32 {
-      var p3 = fract(vec3f(p.x, p.y, p.x) * 0.1031);
-      p3 += dot(p3, p3.yzx + 33.33);
-      return fract((p3.x + p3.y) * p3.z);
-    }
-    fn bd_grad2(p: vec2f) -> vec2f {
-      let a = bd_hash21(p) * 6.2831853;
-      return vec2f(cos(a), sin(a));
-    }
-    fn bd_gnoise(p: vec2f) -> f32 {
-      let i = floor(p); let f = fract(p);
-      let u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(dot(bd_grad2(i), f), dot(bd_grad2(i + vec2f(1.0, 0.0)), f - vec2f(1.0, 0.0)), u.x),
-        mix(dot(bd_grad2(i + vec2f(0.0, 1.0)), f - vec2f(0.0, 1.0)), dot(bd_grad2(i + vec2f(1.0, 1.0)), f - vec2f(1.0, 1.0)), u.x),
-        u.y
-      );
-    }
-
-    fn shade(uv: vec2f, t: f32, res: vec2f) -> vec4f {
-      let tt = t * u_params[6].x;
-      let soft = u_params[5].x;
-      let ap = (uv - vec2f(0.5)) * res / min(res.x, res.y) * 0.58;
-      let p = bd_rot2(ap, u_params[3].x * 0.01745329);
-      let warp = bd_gnoise(ap * 1.8 + vec2f(tt * 0.2, -tt * 0.16)) * 0.22;
-      let g = (bd_hash21(floor(uv * res)) - 0.5) * u_params[4].x;
-      let s = clamp(0.5 + (p.x + warp) / (0.65 + soft * 0.75) + g * (0.45 + 0.35 * soft), 0.0, 1.0);
-      let c = mix(mix(u_params[0], u_params[1], smoothstep(0.0, 0.52, s)), u_params[2], smoothstep(0.48, 1.0, s));
-      return vec4f(c.rgb + vec3f(g * 0.14), 1.0);
-    }
-
-    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
-      var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
-      return vec4f(p[i], 0.0, 1.0);
-    }
-    @fragment fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
-      return shade(vec2f(1.0) - fc.xy / u_meta.xy, u_meta.z, u_meta.xy);
-    }
-  `;
-
-  async function initWebGPU() {
-    if (!navigator.gpu) return false;
-    const adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) return false;
-    const device = await adapter.requestDevice();
-    const ctx = canvas.getContext('webgpu');
-    const format = navigator.gpu.getPreferredCanvasFormat();
-    ctx.configure({ device, format, alphaMode: 'opaque' });
-
-    const module = device.createShaderModule({ code: wgsl });
-    const pipeline = device.createRenderPipeline({
-      layout: 'auto',
-      vertex: { module, entryPoint: 'vs' },
-      fragment: { module, entryPoint: 'fs', targets: [{ format }] },
-    });
-
-    const metaBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    const paramsBuf = device.createBuffer({ size: PARAMS.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(paramsBuf, 0, PARAMS);
-
-    const bindGroup = device.createBindGroup({
-      layout: pipeline.getBindGroupLayout(0),
-      entries: [
-        { binding: 0, resource: { buffer: metaBuf } },
-        { binding: 1, resource: { buffer: paramsBuf } },
-      ],
-    });
-
-    const meta = new Float32Array(4);
-    const start = performance.now();
-    const frame = (now) => {
-      meta[0] = canvas.width;
-      meta[1] = canvas.height;
-      meta[2] = reducedMotion ? 0 : (now - start) * 0.001;
-      device.queue.writeBuffer(metaBuf, 0, meta);
-
-      const enc = device.createCommandEncoder();
-      const pass = enc.beginRenderPass({
-        colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }],
-      });
-      pass.setPipeline(pipeline);
-      pass.setBindGroup(0, bindGroup);
-      pass.draw(3);
-      pass.end();
-      device.queue.submit([enc.finish()]);
-      if (!reducedMotion) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-    return true;
-  }
-
-  function initWebGL2() {
-    const gl = canvas.getContext('webgl2', { antialias: false, depth: false, stencil: false });
-    if (!gl) return;
-    const vsSrc = `#version 300 es
-      const vec2 P[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
-      void main() { gl_Position = vec4(P[gl_VertexID], 0.0, 1.0); }`;
-    const fsSrc = `#version 300 es
-      precision highp float;
-      uniform vec4 u_meta;
-      uniform vec4 u_params[7];
-      out vec4 o;
-      vec2 bd_rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
-      float bd_hash21(vec2 p) {
-        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-        p3 += dot(p3, p3.yzx + 33.33);
-        return fract((p3.x + p3.y) * p3.z);
-      }
-      vec2 bd_grad2(vec2 p) { float a = bd_hash21(p) * 6.2831853; return vec2(cos(a), sin(a)); }
-      float bd_gnoise(vec2 p) {
-        vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(dot(bd_grad2(i), f), dot(bd_grad2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
-          mix(dot(bd_grad2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), dot(bd_grad2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x),
-          u.y
-        );
-      }
-      void main() {
-        vec2 res = u_meta.xy;
-        vec2 uv = vec2(1.0 - gl_FragCoord.x / res.x, gl_FragCoord.y / res.y);
-        float tt = u_meta.z * u_params[6].x;
-        float soft = u_params[5].x;
-        vec2 ap = (uv - 0.5) * res / min(res.x, res.y) * 0.58;
-        vec2 p = bd_rot2(ap, u_params[3].x * 0.01745329);
-        float warp = bd_gnoise(ap * 1.8 + vec2(tt * 0.2, -tt * 0.16)) * 0.22;
-        float g = (bd_hash21(floor(uv * res)) - 0.5) * u_params[4].x;
-        float s = clamp(0.5 + (p.x + warp) / (0.65 + soft * 0.75) + g * (0.45 + 0.35 * soft), 0.0, 1.0);
-        vec4 c = mix(mix(u_params[0], u_params[1], smoothstep(0.0, 0.52, s)), u_params[2], smoothstep(0.48, 1.0, s));
-        o = vec4(c.rgb + vec3(g * 0.14), 1.0);
-      }`;
-    const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-
-    const metaLoc = gl.getUniformLocation(prog, 'u_meta');
-    gl.uniform4fv(gl.getUniformLocation(prog, 'u_params[0]'), PARAMS);
-
-    const start = performance.now();
-    const frame = (now) => {
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform4f(metaLoc, canvas.width, canvas.height, reducedMotion ? 0 : (now - start) * 0.001, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!reducedMotion) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  }
-
-  initWebGPU().then((ok) => { if (!ok) initWebGL2(); }).catch(initWebGL2);
-})();
-</script>
 </body>
 </html>
