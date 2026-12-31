@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaurang Verma</title>
+<style>
+  :root {
+    --sheet: rgba(7, 7, 20, 0.92);
+    --surface: #0d0d24;
+    --hover: #141436;
+    --border: #222252;
+    --ink: #f2f0e8;
+    --body: #c8c8de;
+    --muted: #8888ad;
+    --nous-blue: #2626e6;
+    --nous-blue-hover: #3838ff;
+    --radius-outer: 10px;
+    --radius-inner: 6px;
+    --font-display: "Bahnschrift Condensed", "DIN Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --font-sans: "Segoe UI Variable Text", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #32327a #070714;
+  }
+
+  body {
+    background: #090942;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.58;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    padding: 56px 24px 80px;
+    min-height: 100vh;
+  }
+
+  #grain-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    display: block;
+    pointer-events: none;
+  }
+
+  .page {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--sheet);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--nous-blue);
+    border-radius: var(--radius-outer);
+    padding: 52px 48px 68px;
+  }
+
+  /* Strictly 3 font sizes: 52px tall condensed h1, 30px condensed h2, 15px body/meta */
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(46px, 7vw, 58px);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 0.96;
+    color: var(--ink);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+    line-height: 1.04;
+    color: var(--ink);
+  }
+
+  p {
+    color: var(--body);
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--ink);
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .intro {
+    max-width: 640px;
+    color: var(--body);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-top: 6px;
+  }
+
+  /* One primary button, solid Nous electric blue, zero glow/gradient/arrows */
+  .btn-primary {
+    display: inline-block;
+    background: var(--nous-blue);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 9px 20px;
+    border-radius: 4px;
+    transition: background-color 0.12s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--nous-blue-hover);
+  }
+
+  .meta-plain {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  /* Sections */
+  section {
+    margin-top: 56px;
+  }
+
+  .sec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .sec-meta {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .lead-copy {
+    margin-bottom: 24px;
+    color: var(--body);
+  }
+
+  /* One strong visual anchor: dark Nous architecture frame */
+  .diagram-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-outer);
+    padding: 20px;
+    margin-bottom: 28px;
+    overflow-x: auto;
+  }
+
+  .diagram-caption {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  /* Aligned detail rows, zero nested boxes */
+  .detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .detail-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: baseline;
+  }
+
+  .detail-label {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .detail-body {
+    color: var(--body);
+  }
+
+  /* Open-source projects: full-row hover, aligned columns, zero decorative badges */
+  .project-list {
+    border-top: 1px solid var(--border);
+  }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 180px;
+    gap: 20px;
+    align-items: baseline;
+    padding: 18px 12px;
+    margin: 0 -12px;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-inner);
+    color: inherit;
+    transition: background-color 0.12s ease;
+  }
+
+  .project-row:hover {
+    background: var(--hover);
+  }
+
+  .project-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .project-desc {
+    color: var(--body);
+  }
+
+  .project-stack {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    text-align: right;
+  }
+
+  /* Eval metrics table */
+  .eval-wrap {
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eval-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  .eval-table th,
+  .eval-table td {
+    padding: 12px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .eval-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .eval-table th:first-child,
+  .eval-table td:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+
+  .eval-table th:last-child,
+  .eval-table td:last-child {
+    padding-right: 0;
+  }
+
+  .eval-table th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .eval-table td {
+    color: var(--body);
+  }
+
+  .eval-table td.metric-hi {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Hardware media */
+  .simple-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: baseline;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 680px) {
+    body {
+      padding: 16px 12px 32px;
+    }
+    .page {
+      padding: 36px 20px 52px;
+    }
+    .detail-item,
+    .simple-row,
+    .project-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .project-stack {
+      text-align: left;
+    }
+    .sec-header {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="grain-bg" aria-hidden="true"></canvas>
+<main class="page">
+
+  <header>
+    <h1>Gaurang Verma</h1>
+    <p class="intro">
+      I'm an engineer in Saudi Arabia writing TypeScript, Python, Rust, C++, and C#. I build production systems end to end, from automotive ERP and agentic LLM tooling to Linux Wi-Fi 7 drivers and Win64 binary analysis.
+    </p>
+    <div class="actions">
+      <a class="btn-primary" href="mailto:gaurangbiz1@gmail.com">Email Gaurang</a>
+      <span class="meta-plain">GitHub: MCShotty</span>
+      <span class="meta-plain">pitstoparabia.app</span>
+      <span class="meta-plain">+91 9967262297</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="skills-heading">
+    <div class="sec-header">
+      <h2 id="skills-heading">Technical Skills</h2>
+    </div>
+
+    <div class="detail-list">
+      <div class="detail-item">
+        <div class="detail-label">Languages</div>
+        <div class="detail-body">TypeScript, Python, Rust, C++, C#, C, Swift, Dart (Flutter), SQL, GLSL / Slang</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">AI / ML and Agents</div>
+        <div class="detail-body">OpenAI Responses API, parallel tool-calling loops, SSE reasoning streaming, strict JSON Schema, multi-provider routing, PyTorch, RF-DETR-2XL, EmbeddingGemma 2 (Intel NPU/iGPU and Vulkan compute), dataset curation (COCO, SHA-256/dHash)</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Backend and Infra</div>
+        <div class="detail-body">Django, Waitress, Redis, Celery, MS SQL Server, PostgreSQL, Supabase Auth (GoTrue), Docker, IIS ARR, Cloudflare, Linux / OpenWrt, Windows Server</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Systems and Low-Level</div>
+        <div class="detail-body">Clean-room reverse engineering, Win64 ABI and SEH unwinding, binary optimization (BOLT/PGO), Linux kernel drivers (mt76/mt7996), FFmpeg hardware encode/decode (Intel/AMD/NVIDIA), Vulkan compute and ray tracing</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pitstop-heading">
+    <div class="sec-header">
+      <h2 id="pitstop-heading">Pitstop Arabia</h2>
+      <span class="sec-meta">Oct 2025 to present</span>
+    </div>
+
+    <p class="lead-copy">
+      Founder and solo engineer. I built and run the stack behind pitstoparabia.app, live across 8 car care stations in Bahrain.
+    </p>
+
+    <div class="diagram-frame">
+      <div class="diagram-caption">Read-only OpenAI Responses API architecture inside the ERP</div>
+      <svg viewBox="0 0 772 104" width="100%" role="img" aria-label="ERP AI request flow from Touch UI to Security Gate to C# Responses API Client to Read-Only SQL Store">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7070ff"/>
+          </marker>
+        </defs>
+
+        <rect x="1" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
+        <text x="16" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">ERP Touch UI</text>
+        <text x="16" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">AI Assistant, Work Order,</text>
+        <text x="16" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">Quotation Review (EN/AR)</text>
+
+        <line x1="171" y1="52" x2="199" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <rect x="201" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
+        <text x="216" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">API Security Gate</text>
+        <text x="216" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">Fail-closed HTTPS, CSRF,</text>
+        <text x="216" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">per-company quotas</text>
+
+        <line x1="371" y1="52" x2="399" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <rect x="401" y="10" width="170" height="84" rx="6" fill="#2626e6"/>
+        <text x="416" y="36" fill="#ffffff" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">C# Responses Client</text>
+        <text x="416" y="56" fill="#e2e2ff" font-size="12" font-family="Segoe UI, sans-serif">SubQ AI / OpenRouter SSE</text>
+        <text x="416" y="73" fill="#e2e2ff" font-size="12" font-family="Segoe UI, sans-serif">5-round parallel tool loop</text>
+
+        <line x1="571" y1="52" x2="599" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+        <rect x="601" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
+        <text x="616" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">Read-Only SQL Store</text>
+        <text x="616" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">SESSION_CONTEXT RO=1,</text>
+        <text x="616" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">tenant scope, PII scrubber</text>
+      </svg>
+    </div>
+
+    <div class="detail-list">
+      <div class="detail-item">
+        <div class="detail-label">Responses API client</div>
+        <div class="detail-body">
+          Wrote a dependency-free C# 5.0 client for <code>POST /responses</code> with configurable routing between SubQ AI and OpenRouter, SSE reasoning-trace streaming, strict JSON Schema outputs, and stateless multi-round tool calls (up to 5 rounds, 4 parallel read-only tools per round).
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Security and isolation</div>
+        <div class="detail-body">
+          Locked down database access with read-only SQL triggers via <code>SESSION_CONTEXT</code>, single-company tenant scoping, role-scoped tools (sales, invoices, inventory, accounting, bilingual knowledge base, decimal calculator), two-way PII scrubbing, MachineKey double-submit CSRF, and usage quotas.
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Customer app and ERP</div>
+        <div class="detail-body">
+          Built the MS SQL Server ERP on Code On Time and modified it with AI, alongside a cross-platform Flutter customer app (Web, Android, iOS) for booking car care, garage, renovation, and quick-service appointments across registered merchants. Backed by a Django 5.2 LTS / DRF monorepo with cross-surface <code>contracts/</code>, Windows-ported Supabase Auth (<code>WinAuth</code> / GoTrue) with TOTP MFA (<code>aal2</code> validation in Django), Redis, and Celery Worker + Beat behind IIS ARR and Cloudflare, hooked up to stc pay Bahrain and Meta WhatsApp Business API.
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">BIC Zilzaal registration</div>
+        <div class="detail-body">
+          Single-handedly built the registration platform for Bahrain International Circuit's Zilzaal event, handling vehicle entries, media and social media creators, and VIPs.
+        </div>
+      </div>
+
+      <div class="detail-item">
+        <div class="detail-label">Damage detection model</div>
+        <div class="detail-body">
+          Trained and deployed a standalone <code>RF-DETR Medium</code> car damage detection model on an AMD RX 7900 XTX, currently running in production.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="vision-heading">
+    <div class="sec-header">
+      <h2 id="vision-heading">Vehicle Detection Model</h2>
+      <span class="sec-meta">Pitstop Arabia / RF-DETR-2XL / Google Colab G4</span>
+    </div>
+
+    <p class="lead-copy">
+      Fine-grained vehicle detector built for Pitstop Arabia (separate from the production car damage model), trained on Google Colab G4 over 100K+ SHA-256 and dHash deduplicated COCO training images covering 3,400+ global car models (including regional markets like Iran).
+    </p>
+
+    <div class="eval-wrap">
+      <table class="eval-table">
+        <thead>
+          <tr>
+            <th>Split</th>
+            <th>mAP@50:95</th>
+            <th>mAP@50</th>
+            <th>mAP@75</th>
+            <th>mAR</th>
+            <th>F1</th>
+            <th>Prec / Rec</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric-hi">Test</td>
+            <td class="metric-hi">83.2%</td>
+            <td class="metric-hi">83.7%</td>
+            <td>83.6%</td>
+            <td class="metric-hi">95.0%</td>
+            <td>74.0%</td>
+            <td>73.4% / 78.8%</td>
+          </tr>
+          <tr>
+            <td>Validation</td>
+            <td>81.7%</td>
+            <td>82.2%</td>
+            <td>82.1%</td>
+            <td>94.7%</td>
+            <td>73.2%</td>
+            <td>73.3% / 77.6%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="projects-heading">
+    <div class="sec-header">
+      <h2 id="projects-heading">Open-Source Work</h2>
+      <span class="sec-meta">GitHub: MCShotty</span>
+    </div>
+
+    <div class="project-list">
+      <div class="project-row">
+        <div class="project-name">UnrealCode</div>
+        <div class="project-desc">Windows AI coding workspace built on Unreal Labs' Unreal Agent (Docker Linux backend) with Monaco, container terminal, live agent steering, parallel tools, subagents in isolated git worktrees, MCP and skills, optional Hindsight memory, local PDF and English/Arabic OCR, in-memory encrypted credentials, and a local SQLite history cache.</div>
+        <div class="project-stack">TypeScript, Electron, React, Docker, SQLite</div>
+      </div>
+
+      <div class="project-row">
+        <div class="project-name">DigUp</div>
+        <div class="project-desc">Fork of ARahim3/DigUp for on-device multimodal semantic file search on EmbeddingGemma 2. Added Intel NPU and iGPU support with automatic Vulkan compute fallback for everything else (including CPUs), and improved speed and search quality.</div>
+        <div class="project-stack">Swift, Vulkan, NPU</div>
+      </div>
+
+      <div class="project-row">
+        <div class="project-name">NuSerein</div>
+        <div class="project-desc">Native Rust Discord client fork (ViceVerse-cz/Serein). Fixed major bugs and security holes, and added Intel, AMD, and NVIDIA FFmpeg hardware encode/decode, webcam denoising, and LavaSRv2 mic enhancement running on GPU or Intel NPU depending on availability.</div>
+        <div class="project-stack">Rust, FFmpeg, NPU</div>
+      </div>
+
+      <div class="project-row">
+        <div class="project-name">ibotstuf</div>
+        <div class="project-desc">Clean-room reverse engineering and reconstruction of Intel's <code>ibtpgo64.dll</code> across 13 custom BOLT/IBT passes. Hit byte-identical code parity on Unity Mono (601 functions, 1.5 MB), zlib, and xxHash (256/256 tests passing), with 2,124 Wine 10 SEH unwind checks (zero register diffs) and Unicorn-verified FlatBuffers IPC codecs.</div>
+        <div class="project-stack">Python, Win64</div>
+      </div>
+
+      <div class="project-row">
+        <div class="project-name">W1700KNPU</div>
+        <div class="project-desc">OpenWrt (Linux 6.18) NPU offload and <code>mt76</code>/<code>mt7996</code> Wi-Fi 7 MLO and eMLSR kernel patches (6 GHz MLO link priority, 5 GHz PPE guard, active-link TX steering, debugfs counters) for the Gemtek W1700K router, along with a LuCI MLO UI and a Python/JS test suite.</div>
+        <div class="project-stack">C, Python, Linux</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="media-heading">
+    <div class="sec-header">
+      <h2 id="media-heading">Hardware Media</h2>
+      <span class="sec-meta">Ongoing</span>
+    </div>
+
+    <div class="simple-row">
+      <div class="detail-label">Chips and Cheese</div>
+      <div class="detail-body">
+        Video Editor and currently writing a deep-dive on Intel's Binary Optimization Tool (iBOT).
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="education-heading">
+    <div class="sec-header">
+      <h2 id="education-heading">Education</h2>
+      <span class="sec-meta">Mumbai, India</span>
+    </div>
+
+    <div class="simple-row">
+      <div class="detail-label">University of Mumbai</div>
+      <div class="detail-body">
+        Bachelor's Degree in Visual Effects (VFX)
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Gaurang Verma</span>
+    <span>gaurangbiz1@gmail.com</span>
+  </footer>
+
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById('grain-bg');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // [0..2] RGB stops (darkest = Nous deep blue), [3] angle 135, [4] grain 0.22, [5] softness 0.65, [6] speed
+  const PARAMS = new Float32Array([
+    0.035, 0.035, 0.28, 1.0,  // Nous deep blue (#090947)
+    0.88,  0.09,  0.185, 1.0, // crimson (#E0172F)
+    0.97,  0.93,  0.84, 1.0,  // warm cream (#F7EED7)
+    135.0, 0.0,   0.0,  0.0,
+    0.22,  0.0,   0.0,  0.0,
+    0.65,  0.0,   0.0,  0.0,
+    0.28,  0.0,   0.0,  0.0,
+  ]);
+
+  const resize = () => {
+    canvas.width = Math.max(1, Math.floor(innerWidth));
+    canvas.height = Math.max(1, Math.floor(innerHeight));
+  };
+  resize();
+  addEventListener('resize', resize);
+
+  const wgsl = `
+    @group(0) @binding(0) var<uniform> u_meta: vec4f;
+    @group(0) @binding(1) var<uniform> u_params: array<vec4f, 7>;
+
+    fn bd_rot2(v: vec2f, a: f32) -> vec2f {
+      let c = cos(a); let s = sin(a);
+      return vec2f(v.x * c - v.y * s, v.x * s + v.y * c);
+    }
+    fn bd_hash21(p: vec2f) -> f32 {
+      var p3 = fract(vec3f(p.x, p.y, p.x) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+    fn bd_grad2(p: vec2f) -> vec2f {
+      let a = bd_hash21(p) * 6.2831853;
+      return vec2f(cos(a), sin(a));
+    }
+    fn bd_gnoise(p: vec2f) -> f32 {
+      let i = floor(p); let f = fract(p);
+      let u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(dot(bd_grad2(i), f), dot(bd_grad2(i + vec2f(1.0, 0.0)), f - vec2f(1.0, 0.0)), u.x),
+        mix(dot(bd_grad2(i + vec2f(0.0, 1.0)), f - vec2f(0.0, 1.0)), dot(bd_grad2(i + vec2f(1.0, 1.0)), f - vec2f(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+
+    fn shade(uv: vec2f, t: f32, res: vec2f) -> vec4f {
+      let tt = t * u_params[6].x;
+      let soft = u_params[5].x;
+      let ap = (uv - vec2f(0.5)) * res / min(res.x, res.y) * 0.58;
+      let p = bd_rot2(ap, u_params[3].x * 0.01745329);
+      let warp = bd_gnoise(ap * 1.8 + vec2f(tt * 0.2, -tt * 0.16)) * 0.22;
+      let g = (bd_hash21(floor(uv * res)) - 0.5) * u_params[4].x;
+      let s = clamp(0.5 + (p.x + warp) / (0.65 + soft * 0.75) + g * (0.45 + 0.35 * soft), 0.0, 1.0);
+      let c = mix(mix(u_params[0], u_params[1], smoothstep(0.0, 0.52, s)), u_params[2], smoothstep(0.48, 1.0, s));
+      return vec4f(c.rgb + vec3f(g * 0.14), 1.0);
+    }
+
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+      var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+      return vec4f(p[i], 0.0, 1.0);
+    }
+    @fragment fn fs(@builtin(position) fc: vec4f) -> @location(0) vec4f {
+      return shade(vec2f(1.0) - fc.xy / u_meta.xy, u_meta.z, u_meta.xy);
+    }
+  `;
+
+  async function initWebGPU() {
+    if (!navigator.gpu) return false;
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) return false;
+    const device = await adapter.requestDevice();
+    const ctx = canvas.getContext('webgpu');
+    const format = navigator.gpu.getPreferredCanvasFormat();
+    ctx.configure({ device, format, alphaMode: 'opaque' });
+
+    const module = device.createShaderModule({ code: wgsl });
+    const pipeline = device.createRenderPipeline({
+      layout: 'auto',
+      vertex: { module, entryPoint: 'vs' },
+      fragment: { module, entryPoint: 'fs', targets: [{ format }] },
+    });
+
+    const metaBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const paramsBuf = device.createBuffer({ size: PARAMS.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(paramsBuf, 0, PARAMS);
+
+    const bindGroup = device.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: metaBuf } },
+        { binding: 1, resource: { buffer: paramsBuf } },
+      ],
+    });
+
+    const meta = new Float32Array(4);
+    const start = performance.now();
+    const frame = (now) => {
+      meta[0] = canvas.width;
+      meta[1] = canvas.height;
+      meta[2] = reducedMotion ? 0 : (now - start) * 0.001;
+      device.queue.writeBuffer(metaBuf, 0, meta);
+
+      const enc = device.createCommandEncoder();
+      const pass = enc.beginRenderPass({
+        colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }],
+      });
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, bindGroup);
+      pass.draw(3);
+      pass.end();
+      device.queue.submit([enc.finish()]);
+      if (!reducedMotion) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    return true;
+  }
+
+  function initWebGL2() {
+    const gl = canvas.getContext('webgl2', { antialias: false, depth: false, stencil: false });
+    if (!gl) return;
+    const vsSrc = `#version 300 es
+      const vec2 P[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+      void main() { gl_Position = vec4(P[gl_VertexID], 0.0, 1.0); }`;
+    const fsSrc = `#version 300 es
+      precision highp float;
+      uniform vec4 u_meta;
+      uniform vec4 u_params[7];
+      out vec4 o;
+      vec2 bd_rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
+      float bd_hash21(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec2 bd_grad2(vec2 p) { float a = bd_hash21(p) * 6.2831853; return vec2(cos(a), sin(a)); }
+      float bd_gnoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(dot(bd_grad2(i), f), dot(bd_grad2(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
+          mix(dot(bd_grad2(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), dot(bd_grad2(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      void main() {
+        vec2 res = u_meta.xy;
+        vec2 uv = vec2(1.0 - gl_FragCoord.x / res.x, gl_FragCoord.y / res.y);
+        float tt = u_meta.z * u_params[6].x;
+        float soft = u_params[5].x;
+        vec2 ap = (uv - 0.5) * res / min(res.x, res.y) * 0.58;
+        vec2 p = bd_rot2(ap, u_params[3].x * 0.01745329);
+        float warp = bd_gnoise(ap * 1.8 + vec2(tt * 0.2, -tt * 0.16)) * 0.22;
+        float g = (bd_hash21(floor(uv * res)) - 0.5) * u_params[4].x;
+        float s = clamp(0.5 + (p.x + warp) / (0.65 + soft * 0.75) + g * (0.45 + 0.35 * soft), 0.0, 1.0);
+        vec4 c = mix(mix(u_params[0], u_params[1], smoothstep(0.0, 0.52, s)), u_params[2], smoothstep(0.48, 1.0, s));
+        o = vec4(c.rgb + vec3(g * 0.14), 1.0);
+      }`;
+    const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const metaLoc = gl.getUniformLocation(prog, 'u_meta');
+    gl.uniform4fv(gl.getUniformLocation(prog, 'u_params[0]'), PARAMS);
+
+    const start = performance.now();
+    const frame = (now) => {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform4f(metaLoc, canvas.width, canvas.height, reducedMotion ? 0 : (now - start) * 0.001, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!reducedMotion) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  initWebGPU().then((ok) => { if (!ok) initWebGL2(); }).catch(initWebGL2);
+})();
+</script>
+</body>
+</html>
