@@ -45,7 +45,7 @@
     min-height: 100vh;
   }
 
-  /* Hold the ink still while the three colors move underneath it. */
+  /* The gradient and ink share a cycle, with less travel for the ink. */
   .backdrop {
     position: fixed;
     inset: 0;
@@ -87,14 +87,27 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .backdrop::before {
+    .backdrop::before,
+    .backdrop::after {
       animation: drift 16s ease-in-out -4s infinite;
+    }
+
+    .backdrop::after {
+      inset: -1.2%; /* Keep the texture covering the edges throughout the drift. */
+      --dx: min(.8vw, 12px);
+      --dy: min(.65vh, 7px);
+      animation-name: ink-drift;
     }
   }
 
   @keyframes drift {
     0%, 100% { transform: translate(-9%, -5%) rotate(-2deg); }
     50% { transform: translate(9%, 5%) rotate(2deg); }
+  }
+
+  @keyframes ink-drift {
+    0%, 100% { transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy))); }
+    50% { transform: translate(var(--dx), var(--dy)); }
   }
 
   .page {
