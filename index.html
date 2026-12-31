@@ -6,17 +6,16 @@
 <title>Gaurang Verma</title>
 <style>
   :root {
-    --sheet: rgba(7, 7, 20, 0.92);
+    --sheet: rgba(7, 7, 23, 0.97);
     --surface: #0d0d24;
     --hover: #141436;
     --border: #222252;
-    --ink: #f2f0e8;
+    --ink: #f2f2f2;
     --body: #c8c8de;
-    --muted: #8888ad;
-    --nous-blue: #2626e6;
-    --nous-blue-hover: #3838ff;
-    --radius-outer: 10px;
-    --radius-inner: 6px;
+    --muted: #aaaace;
+    --nous-blue: #1818f2;
+    --nous-blue-hover: #4141ff;
+    --hatching: repeating-linear-gradient(115deg, #5353ff 0 1px, transparent 1px 4px);
     --font-display: "Bahnschrift Condensed", "DIN Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
     --font-sans: "Segoe UI Variable Text", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, ui-monospace, monospace;
@@ -56,16 +55,46 @@
   }
 
   .page {
+    --burst-width: 36%;
+    --burst-center: 78px;
+    position: relative;
     max-width: 820px;
     margin: 0 auto;
     background: var(--sheet);
     border: 1px solid var(--border);
     border-top: 4px solid var(--nous-blue);
-    border-radius: var(--radius-outer);
     padding: 52px 48px 68px;
   }
 
-  /* Strictly 3 font sizes: 52px tall condensed h1, 30px condensed h2, 15px body/meta */
+  /* Two-color print detail in the top margin */
+  .page::before,
+  .page::after {
+    content: "";
+    position: absolute;
+    top: var(--burst-center);
+    pointer-events: none;
+  }
+
+  .page::before {
+    right: 0;
+    width: var(--burst-width);
+    height: 96px;
+    transform: translateY(-50%);
+    background:
+      repeating-conic-gradient(at 70% 50%, var(--nous-blue) 0deg 1deg, transparent 1.5deg 3.5deg, var(--nous-blue) 4deg),
+      radial-gradient(ellipse at 70% 50%, var(--nous-blue), transparent 52%);
+    mask-image: radial-gradient(ellipse 70% 50% at 70% 50%, black 24%, transparent);
+  }
+
+  .page::after {
+    width: 78px;
+    height: 76px;
+    right: calc(var(--burst-width) * .3);
+    transform: translate(50%, -50%);
+    background: var(--ink);
+    clip-path: polygon(50% 0, 54% 40%, 74% 31%, 60% 46%, 100% 50%, 60% 54%, 74% 69%, 54% 60%, 50% 100%, 46% 60%, 26% 69%, 40% 54%, 0 50%, 40% 46%, 26% 31%, 46% 40%);
+  }
+
   h1 {
     font-family: var(--font-display);
     font-size: clamp(46px, 7vw, 58px);
@@ -116,7 +145,6 @@
     margin-top: 6px;
   }
 
-  /* One primary button, solid Nous electric blue, zero glow/gradient/arrows */
   .btn-primary {
     display: inline-block;
     background: var(--nous-blue);
@@ -128,12 +156,17 @@
     text-transform: uppercase;
     text-decoration: none;
     padding: 9px 20px;
-    border-radius: 4px;
     transition: background-color 0.12s ease;
   }
 
-  .btn-primary:hover {
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
     background: var(--nous-blue-hover);
+  }
+
+  .btn-primary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
 
   .meta-plain {
@@ -155,11 +188,24 @@
     margin-bottom: 20px;
   }
 
+  .sec-header::before {
+    content: "";
+    flex: 1;
+    align-self: center;
+    height: 10px;
+    background:
+      var(--hatching) left center / 44px 100% no-repeat,
+      linear-gradient(var(--border), var(--border)) 52px center / 100% 1px no-repeat;
+  }
+
+  .sec-header h2 {
+    order: -1;
+  }
+
   .sec-meta {
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 13.5px;
-    white-space: nowrap;
   }
 
   .lead-copy {
@@ -171,10 +217,8 @@
   .diagram-frame {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-outer);
     padding: 20px;
     margin-bottom: 28px;
-    overflow-x: auto;
   }
 
   .diagram-caption {
@@ -182,6 +226,48 @@
     font-weight: 600;
     color: var(--ink);
     margin-bottom: 14px;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .flow li {
+    position: relative;
+    padding: 12px 8px;
+    text-wrap: balance;
+    background: #070714;
+    border: 1px solid #343477;
+    color: var(--muted);
+  }
+
+  .flow strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .flow .client {
+    background: var(--nous-blue);
+    border-color: var(--nous-blue);
+    color: #e2e2ff;
+  }
+
+  .flow li + li::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 8px;
+    left: -23px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #7777ff;
+    clip-path: polygon(0 40%, 70% 40%, 70% 0, 100% 50%, 70% 100%, 70% 60%, 0 60%);
   }
 
   /* Aligned detail rows, zero nested boxes */
@@ -220,13 +306,13 @@
     padding: 18px 12px;
     margin: 0 -12px;
     border-bottom: 1px solid var(--border);
-    border-radius: var(--radius-inner);
     color: inherit;
     transition: background-color 0.12s ease;
   }
 
   .project-row:hover {
     background: var(--hover);
+    box-shadow: inset 3px 0 var(--nous-blue-hover);
   }
 
   .project-name {
@@ -317,12 +403,53 @@
     font-size: 13.5px;
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 850px) {
+    .flow {
+      grid-template-columns: 1fr;
+      font-size: 14px;
+    }
+    .flow li {
+      padding: 12px 16px;
+    }
+    .flow li + li::before {
+      top: -12px;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+
+  @media (max-width: 740px) {
     body {
       padding: 16px 12px 32px;
     }
     .page {
+      --burst-width: 25%;
+      --burst-center: 54px;
       padding: 36px 20px 52px;
+    }
+    .page::before {
+      height: 60px;
+    }
+    .page::after {
+      width: 36px;
+      height: 48px;
+    }
+    h1 {
+      font-size: clamp(30px, 9.5vw, 46px);
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 360px;
+      gap: 16px 12px;
+    }
+    .btn-primary {
+      padding-inline: 4px;
+      font-size: clamp(12px, 3.5vw, 16px);
+      text-align: center;
+    }
+    .meta-plain {
+      font-size: clamp(12px, 3.5vw, 13.5px);
     }
     .detail-item,
     .simple-row,
@@ -334,8 +461,11 @@
       text-align: left;
     }
     .sec-header {
-      flex-direction: column;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+    }
+    .sec-meta {
+      flex-basis: 100%;
     }
   }
 </style>
@@ -389,44 +519,17 @@
     </div>
 
     <p class="lead-copy">
-      Founder and solo engineer. I built and run the stack behind pitstoparabia.app, live across 8 car care stations in Bahrain.
+      Founder and solo engineer. I built and run the stack behind pitstoparabia.app, live across 20 merchants in Bahrain.
     </p>
 
     <div class="diagram-frame">
       <div class="diagram-caption">Read-only OpenAI Responses API architecture inside the ERP</div>
-      <svg viewBox="0 0 772 104" width="100%" role="img" aria-label="ERP AI request flow from Touch UI to Security Gate to C# Responses API Client to Read-Only SQL Store">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7070ff"/>
-          </marker>
-        </defs>
-
-        <rect x="1" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
-        <text x="16" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">ERP Touch UI</text>
-        <text x="16" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">AI Assistant, Work Order,</text>
-        <text x="16" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">Quotation Review (EN/AR)</text>
-
-        <line x1="171" y1="52" x2="199" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-        <rect x="201" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
-        <text x="216" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">API Security Gate</text>
-        <text x="216" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">Fail-closed HTTPS, CSRF,</text>
-        <text x="216" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">per-company quotas</text>
-
-        <line x1="371" y1="52" x2="399" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-        <rect x="401" y="10" width="170" height="84" rx="6" fill="#2626e6"/>
-        <text x="416" y="36" fill="#ffffff" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">C# Responses Client</text>
-        <text x="416" y="56" fill="#e2e2ff" font-size="12" font-family="Segoe UI, sans-serif">SubQ AI / OpenRouter SSE</text>
-        <text x="416" y="73" fill="#e2e2ff" font-size="12" font-family="Segoe UI, sans-serif">5-round parallel tool loop</text>
-
-        <line x1="571" y1="52" x2="599" y2="52" stroke="#7070ff" stroke-width="1.4" marker-end="url(#arrow)"/>
-
-        <rect x="601" y="10" width="170" height="84" rx="6" fill="#070714" stroke="#2a2a66"/>
-        <text x="616" y="36" fill="#f2f0e8" font-size="13" font-weight="600" font-family="Segoe UI, sans-serif">Read-Only SQL Store</text>
-        <text x="616" y="56" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">SESSION_CONTEXT RO=1,</text>
-        <text x="616" y="73" fill="#9a9ac2" font-size="12" font-family="Segoe UI, sans-serif">tenant scope, PII scrubber</text>
-      </svg>
+      <ol class="flow" aria-label="ERP AI request flow">
+        <li><strong>ERP Touch UI</strong>AI Assistant, Work Order, Quotation Review (EN/AR)</li>
+        <li><strong>API Security Gate</strong>Fail-closed HTTPS, CSRF, per-company quotas</li>
+        <li class="client"><strong>C# Responses Client</strong>SubQ AI / OpenRouter SSE, 5-round parallel tool loop</li>
+        <li><strong>Read-Only SQL Store</strong>SESSION_CONTEXT RO=1, tenant scope, PII scrubber</li>
+      </ol>
     </div>
 
     <div class="detail-list">
